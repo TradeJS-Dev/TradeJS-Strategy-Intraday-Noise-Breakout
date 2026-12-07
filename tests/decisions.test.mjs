@@ -225,3 +225,36 @@ test("registry core produces identical decisions with a live prefix, a restart p
   const recovered = await core({ config, data: [], strategyApi: d.api });
   assert.equal((await recovered(bars[0])).kind, "exit");
 });
+
+test("23:30 is the last entry; the 23:45 bar closing at midnight cannot enter", () => {
+  for (const [index, count] of [
+    [93, 1],
+    [95, 0],
+  ]) {
+    const s = warm();
+    const sequence = Array.from({ length: 96 }, (_, i) =>
+      i === index ? 110 : 100,
+    );
+    const signals = feed(s, defaultConfig, sequence).filter(Boolean);
+    assert.equal(signals.length, count);
+    if (count) assert.equal(signals[0].time, today + DAY - 2 * BAR);
+  }
+});
+test("a missed callback consumes the first attempt from closed history on replay", async () => {
+  const h = host();
+  const bars = [
+    bar(today),
+    bar(today + BAR, 100, 103),
+    bar(today + 2 * BAR),
+    bar(today + 3 * BAR, 100, 95),
+  ];
+  const data = [...past, bars[0]];
+  const core = await strategyEntries[0].createCore({
+    config: defaultConfig,
+    data,
+    strategyApi: h.api,
+  });
+  await core(bars[0]);
+  data.push(...bars.slice(1));
+  assert.equal((await core(bars[3])).kind, "skip");
+});
