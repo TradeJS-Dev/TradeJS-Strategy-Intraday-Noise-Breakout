@@ -15,6 +15,10 @@ export interface NoiseConfig extends StrategyConfig {
 export const defaultConfig: NoiseConfig = {
   INTERVAL: "15",
   BAND_MODE: "time-of-day",
+  ENV: "BACKTEST",
+  MAKE_ORDERS: true,
+  AI_ENABLED: false,
+  ML_ENABLED: false,
   MAX_LOSS_VALUE: 10,
   RISK_FEE_RATE: 0.00055,
   RISK_SLIPPAGE_BPS: 2,

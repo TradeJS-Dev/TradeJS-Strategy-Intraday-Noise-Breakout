@@ -69,12 +69,6 @@ export const createCore: CreateStrategyCore<NoiseConfig> = ({
     return api.entry({
       code: "NOISE_BREAKOUT",
       direction: signal.direction,
-      signalId: [
-        STRATEGY_NAME,
-        config.BAND_MODE,
-        signal.time,
-        signal.direction,
-      ].join(":"),
       figures: buildFigures(signal, stop),
       additionalIndicators: { intradayNoise: signal },
       orderPlan: {
